@@ -3,7 +3,7 @@ title: Command line
 lede: Every lynter subcommand and flag, the text and JSON output formats, exit codes, stdin filtering, changed-file targeting, and how files are discovered and ignored.
 ---
 
-The `lynter` binary has four subcommands: `check`, `fix`, `explain` and `init`. It lints one file at a time. For each target it finds the governing config, resolves the file's scope, runs the rules, and prints what it found. Markdown and text files run through the core. Files with an extension the code host knows run through [code linting](/docs/code-linting/).
+The `lynter` binary has five subcommands: `check`, `fix`, `explain`, `init` and `rules`. It lints one file at a time. For each target it finds the governing config, resolves the file's scope, runs the rules, and prints what it found. Markdown and text files run through the core. Files with an extension the code host knows run through [code linting](/docs/code-linting/).
 
 ```bash
 cd /path/to/notes && lynter init

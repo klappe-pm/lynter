@@ -7,21 +7,37 @@
   </a>
 </p>
 
+<h1 align="center">Lynter</h1>
+
+<p align="center">
+  One lynter.yaml for notes and code.
+</p>
+
 <p align="center">
   <a href="https://github.com/klappe-pm/lynter/actions/workflows/ci.yml"><img src="https://github.com/klappe-pm/lynter/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI status"></a>
   <a href="https://github.com/klappe-pm/lynter/actions/workflows/site.yml"><img src="https://github.com/klappe-pm/lynter/actions/workflows/site.yml/badge.svg?branch=master" alt="Site deploy status"></a>
-  <a href="https://github.com/klappe-pm/lynter/releases/latest"><img src="https://img.shields.io/github/v/release/klappe-pm/lynter" alt="Latest release"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/klappe-pm/lynter" alt="MIT license"></a>
-  <a href="https://lynter.dev/playground/"><img src="https://img.shields.io/badge/playground-lynter.dev-2563AD" alt="Playground at lynter.dev"></a>
+  <a href="https://github.com/klappe-pm/lynter/releases/latest"><img src="https://img.shields.io/github/v/release/klappe-pm/lynter?style=flat-square&color=3ddc84&labelColor=162233&label=release" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/klappe-pm/lynter?style=flat-square&color=5aa9ff&labelColor=162233&label=license" alt="MIT license"></a>
+  <a href="https://lynter.dev/playground/"><img src="https://img.shields.io/badge/playground-lynter.dev-5aa9ff?style=flat-square&labelColor=162233" alt="Playground at lynter.dev"></a>
 </p>
 
-# Lynter
+<p align="center">
+  <a href="#installation">Installation</a> ·
+  <a href="#configuration">Configuration</a> ·
+  <a href="#how-it-works">How It Works</a> ·
+  <a href="#commands">Commands</a> ·
+  <a href="#documentation">Documentation</a> ·
+  <a href="#contributing">Contributing</a> ·
+  <a href="#security">Security</a>
+</p>
+
+---
 
 Lynter lints and fixes notes and code from one `lynter.yaml`. Markdown notes get consistent frontmatter, headings, lists, spacing and wording. Fenced code and source files get declarative checks, with optional adapters for ruff and Biome. The same Rust core runs in a command line tool, in an Obsidian plugin (compiled to WebAssembly), and in the playground on [lynter.dev](https://lynter.dev).
 
 Rules are scoped. Profiles match files by path, extension, frontmatter, tag or age, and each profile overrides the defaults key by key. Note types describe the frontmatter a kind of note must carry. Loading is fail closed: an invalid `lynter.yaml` is reported in full and never applied in part.
 
-## Install
+## Installation
 
 ### Obsidian plugin
 
@@ -47,8 +63,6 @@ cd /path/to/notes && lynter init
 cd /path/to/notes && lynter check .
 cd /path/to/notes && lynter fix .
 ```
-
-`lynter explain PATH` shows which profiles and rules govern a file. `lynter fix --stdin` filters text from stdin for editors and hooks.
 
 ## Configuration
 
@@ -82,6 +96,36 @@ profiles:
 
 The full key reference is [docs/lynter-yaml.md](docs/lynter-yaml.md). `lynter check` warns about unknown keys and misspelled rule ids in the config itself.
 
+## How It Works
+
+Lynter reads one `lynter.yaml`, and the Rust core turns it into a validated config or a list of errors. The command line and the WebAssembly build both run that core. The command line runs in CI, in pre-commit and in agent hooks. The Obsidian plugin and the playground run the WebAssembly build.
+
+```mermaid
+flowchart LR
+  yaml["lynter.yaml"] --> core["Rust rule engine (lynter-core)"]
+  core --> cli["CLI (lynter-cli)"]
+  core --> wasm["WebAssembly build (lynter-wasm)"]
+  cli --> ci["CI and pre-commit hooks"]
+  cli --> agents["Agent hooks (fix --stdin)"]
+  wasm --> plugin["Obsidian plugin"]
+  wasm --> playground["Playground at lynter.dev"]
+```
+
+The command line lints Markdown, plain text, and code and data files. The plugin and the playground lint Markdown and the fenced code checks. The code and data rules and the ruff and Biome adapters run only in the command line.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `lynter check PATH` | Reports violations without changing files. Exits 1 when it finds any. |
+| `lynter fix PATH` | Applies fixes in place and prints each changed file. |
+| `lynter fix --stdin` | Reads text from standard input and writes the fixed text to standard output, for editors and hooks. |
+| `lynter explain PATH` | Shows the governing config, profile chain and rules for a file. |
+| `lynter init` | Writes a commented starter `lynter.yaml` to the current directory. |
+| `lynter rules` | Lists every rule with its group and description. With `--json`, it also prints the default options. |
+
+`check` and `fix` also take `--changed` to target files that git reports as changed, and `--json` for one line per file. The [command line reference](https://lynter.dev/docs/cli/) lists every flag and exit code.
+
 ## Documentation
 
 The docs at [lynter.dev/docs](https://lynter.dev/docs/) explain each part from the source:
@@ -114,8 +158,16 @@ The full list is on [lynter.dev/roadmap](https://lynter.dev/roadmap/). To ask fo
 | `plugin/` | The Obsidian plugin. |
 | `packages/site` | The lynter.dev site. |
 | `examples/` | Sample vaults with a `lynter.yaml` each. |
+| `docs/` | The `lynter.yaml` key reference. |
+| `packaging/` | Homebrew and npm packaging files, and the bundled license texts. |
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) to run the checks and [SECURITY.md](SECURITY.md) to report a vulnerability.
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) to run the checks. Everyone taking part is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md), and [SUPPORT.md](SUPPORT.md) says where to ask for help.
+
+## Security
+
+Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md) rather than opening a public issue.
 
 ## License
 
