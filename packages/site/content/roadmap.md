@@ -27,7 +27,7 @@ Lynter exists because notes and code live in the same repositories and depend on
 - **Cross references.** Check that a note's links to files and headings still resolve, and report the notes a code change leaves stale.
 - **Intent documents.** Build on note types so a product document keeps the sections, ids and frontmatter that other tools read.
 
-This is the groundwork for [Product Intent Runtime](https://github.com/klappe-pm/product-intent-runtime), a companion project that treats product intent as tracked files beside the code: compiled, locked, delivered to every working session, and checked against every change. Lynter keeps those files well formed, and the runtime checks each change against what they say. The runtime is an early proof of concept, and its repository may not be public yet.
+This is the groundwork for Product Intent Runtime, a companion project that treats product intent as tracked files beside the code: compiled, locked, delivered to every working session, and checked against every change. Lynter keeps those files well formed, and the runtime checks each change against what they say. The runtime is an early proof of concept, and its repository may not be public yet.
 
 ## Request a feature
 
