@@ -692,6 +692,7 @@
         "csharp": "camel"
       },
       "allow-constants": true,
+      "jsx-components": true,
       "ignore": []
     }
   },

@@ -433,13 +433,16 @@
   },
   "identifier-case": {
     "functions": {
-      "description": "Case style for function names per language: snake, camel, pascal or mixed."
+      "description": "Case style for function names per language: snake, camel, pascal or mixed, or a list of them."
     },
     "variables": {
-      "description": "Case style for variable names per language: snake, camel, pascal or mixed."
+      "description": "Case style for variable names per language: snake, camel, pascal or mixed, or a list of them."
     },
     "allow-constants": {
       "description": "Allow ALL_CAPS names for variables."
+    },
+    "jsx-components": {
+      "description": "Allow PascalCase names in .tsx and .jsx files."
     },
     "ignore": {
       "description": "Identifier names that are never reported."

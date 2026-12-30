@@ -20,15 +20,14 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      # The places are in release-kit.json. The check is the release kit's, copied unchanged into vendor/release-kit.
       - name: Tag matches the plugin manifest, the CLI crate and the npm package
         env:
           REF_NAME: ${{ github.ref_name }}
-        run: |
-          set -euo pipefail
-          test "$(jq -r .version plugin/manifest.json)" = "$REF_NAME"
-          test "$(jq -r .version manifest.json)" = "$REF_NAME"
-          test "$(jq -r .version packaging/npm/package.json)" = "$REF_NAME"
-          grep -qx "version = \"$REF_NAME\"" crates/lynter-cli/Cargo.toml
+        run: python -I vendor/release-kit/version_check.py --tag="$REF_NAME"
 
   binaries:
     name: binary ${{ matrix.target }}

@@ -106,8 +106,48 @@ impl Language {
     pub fn parse(self, text: &str) -> Option<tree_sitter::Tree> {
         let mut parser = tree_sitter::Parser::new();
         parser.set_language(&self.grammar()?).ok()?;
-        parser.parse(text, None)
+        let tree = parser.parse(text, None)?;
+        if !tree.root_node().has_error()
+            || !matches!(
+                self,
+                Language::TypeScript | Language::Tsx | Language::JavaScript
+            )
+        {
+            return Some(tree);
+        }
+        let Some(readable) = mask_grammar_gaps(text) else {
+            return Some(tree);
+        };
+        parser.parse(readable, None).or(Some(tree))
     }
+}
+
+/// Valid code the released grammars cannot read, rewritten to code they can.
+/// Every rewrite keeps the byte length and the line breaks, so a node of the
+/// new tree covers the same bytes of the original text. `None` when nothing
+/// matches. Used only after a parse with errors.
+///
+/// - `export type * from "x"` (TypeScript 5.0): `type` becomes spaces.
+/// - `await using(...)`, a call to a function named `using`: the grammar takes
+///   it for an `await using` declaration, which never has a parenthesis there.
+fn mask_grammar_gaps(text: &str) -> Option<String> {
+    let mut out = text.to_owned();
+    for (first, second, next, mask) in [
+        ("export", "type", '*', "    "),
+        ("await", "using", '(', "usinq"),
+    ] {
+        for (at, _) in text.match_indices(second) {
+            let before = text[..at].trim_end();
+            let after = &text[at + second.len()..];
+            let first_is_word = before.strip_suffix(first).is_some_and(|rest| {
+                !rest.ends_with(|c: char| c.is_alphanumeric() || matches!(c, '_' | '$' | '.'))
+            });
+            if before.len() < at && first_is_word && after.trim_start().starts_with(next) {
+                out.replace_range(at..at + second.len(), mask);
+            }
+        }
+    }
+    (out != text).then_some(out)
 }
 
 /// Languages whose grammar is compiled into this build.

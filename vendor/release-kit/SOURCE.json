@@ -1,0 +1,23 @@
+{
+  "component": "release-kit",
+  "version": "0.2.0",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Kevin Lappe",
+  "commit": "d2dd67dffed92a84fbbf520552db8a39e52f3999e41c2175887e45ca5d545247",
+  "files": [
+    {
+      "from": "release-kit/src/version_check.py",
+      "to": "vendor/release-kit/version_check.py",
+      "sha256": "1234f2d6ad2c475d4ff23f6acbd1af97e2505fe9116710522d98d2a428ba226f"
+    },
+    {
+      "from": "release-kit/LICENSE",
+      "to": "vendor/release-kit/LICENSE",
+      "sha256": "cdbcfa88e65338e8c42a24770a77319c399a42e6fe381b247d40e1ec66e3121c"
+    }
+  ],
+  "notes": [
+    "Both files are copied unchanged. Only the version check and the license are copied: the rest of the component is not used here.",
+    "The settings are in release-kit.json at the root. vendor/release-kit.test.mjs fails when a copied file changes or an unrecorded file appears in this folder."
+  ]
+}

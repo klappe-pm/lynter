@@ -105,3 +105,56 @@ fn parse_errors_do_not_panic() {
     #[cfg(feature = "lang-rust")]
     assert!(run(CFG, "a.rs", "fn (((( {{{").is_some());
 }
+
+#[cfg(any(feature = "lang-typescript", feature = "lang-javascript"))]
+fn flagged(config: &str, path: &str, src: &str) -> Vec<String> {
+    run(config, path, src)
+        .unwrap_or_else(|| panic!("{path}: no result"))
+        .violations
+        .iter()
+        .map(|v| src[v.start..v.end].to_owned())
+        .collect()
+}
+
+// Earlier false findings: React components, and private methods.
+#[test]
+#[cfg(all(feature = "lang-typescript", feature = "lang-javascript"))]
+fn components_in_jsx_files_may_be_pascal_case() {
+    let src = "function PayloadLayout() { return <div/>; }\nconst DocsPage = lazy(load);\nconst bad_name = 1;\nfunction Bad_Name() {}\n";
+    for path in ["a.tsx", "a.jsx"] {
+        assert_eq!(flagged(CFG, path, src), ["bad_name", "Bad_Name"], "{path}");
+    }
+    // Outside a JSX file a PascalCase function is still a badly named function.
+    assert_eq!(
+        flagged(CFG, "a.ts", "function DocsPage() {}\n"),
+        ["DocsPage"]
+    );
+    let off = "version: 1\ndefaults:\n  rules:\n    identifier-case: {enabled: true, jsx-components: false}\n";
+    assert_eq!(
+        flagged(off, "a.tsx", "function DocsPage() {}\n"),
+        ["DocsPage"]
+    );
+}
+
+#[test]
+#[cfg(feature = "lang-javascript")]
+fn the_hash_of_a_private_member_is_not_part_of_its_name() {
+    let src = "class A { #tell() {} #bad_name() {} }\n";
+    assert_eq!(flagged(CFG, "a.mjs", src), ["#bad_name"]);
+}
+
+#[test]
+#[cfg(feature = "lang-typescript")]
+fn a_language_may_allow_a_list_of_styles() {
+    let c = "version: 1\ndefaults:\n  rules:\n    identifier-case: {enabled: true, functions: {typescript: [camel, pascal]}}\n";
+    let src = "function GET() {}\nfunction ok() {}\nfunction bad_name() {}\nconst Bad = 1;\n";
+    let r = run(c, "route.ts", src).unwrap();
+    let got: Vec<_> = r.violations.iter().map(|v| v.message.as_str()).collect();
+    assert_eq!(
+        got,
+        [
+            "function \"bad_name\" should be camel or pascal case",
+            "variable \"Bad\" should be camel case"
+        ]
+    );
+}

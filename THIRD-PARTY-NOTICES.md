@@ -22,6 +22,16 @@ lynter.dev serves Geist Sans and Geist Mono, copyright (c) 2023 Vercel, in colla
 
 The lappe.ai wordmark in the site footer is set in six glyphs of Jost, copyright 2020 The Jost Project Authors, under the SIL Open Font License, Version 1.1. The license is in [packages/site/public/fonts/jost-license.txt](packages/site/public/fonts/jost-license.txt) and is served beside the font at <https://lynter.dev/fonts/jost-license.txt>.
 
+## Release version check
+
+`vendor/release-kit/version_check.py`, which the release workflow runs to compare the tag with every version place, is copied unchanged from release-kit 0.2.0. It is used under the MIT license in [vendor/release-kit/LICENSE](vendor/release-kit/LICENSE), with this copyright notice:
+
+```text
+Copyright (c) 2026 Kevin Lappe
+```
+
+`vendor/release-kit/SOURCE.json` records the SHA-256 of each copied file, and a CI test fails when one changes.
+
 ## JavaScript libraries
 
 The Obsidian plugin bundle (`main.js`) includes:

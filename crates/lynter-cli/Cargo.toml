@@ -1,6 +1,6 @@
 [package]
 name = "lynter-cli"
-version = "0.1.0"
+version = "0.2.0"
 description = "The lynter command line: check, fix, explain, and init for Markdown vaults."
 edition.workspace = true
 license.workspace = true

@@ -1,6 +1,6 @@
 {
   "name": "lynter",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Lynter: one lynter.yaml for notes and code. This root is the workspace for the website and the shared lint tooling; the Obsidian plugin in plugin/ has its own package.",
   "author": "LappeLabs LLC",
