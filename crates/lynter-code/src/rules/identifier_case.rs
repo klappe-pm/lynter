@@ -40,7 +40,8 @@ fn default_variable_style(lang: &str) -> &'static str {
 }
 
 fn matches_style(name: &str, style: &str) -> bool {
-    let core = name.trim_matches('_');
+    // The `#` of a JavaScript private member is syntax, not part of its name.
+    let core = name.trim_start_matches('#').trim_matches('_');
     let Some(first) = core.chars().next() else {
         return true;
     };
@@ -145,12 +146,27 @@ fn declared<'t>(lang: Language, node: Node<'t>, out: &mut Vec<(Node<'t>, Kind)>)
     }
 }
 
-fn style_for(o: &Options, group: &str, lang: &str, default: &str) -> String {
-    o.get(group)
-        .and_then(|g| g.get(lang))
-        .and_then(Value::as_str)
-        .unwrap_or(default)
-        .to_owned()
+/// The styles a name may follow: one style, or a list where any match is enough.
+fn styles_for(o: &Options, group: &str, lang: &str, default: &str) -> Vec<String> {
+    let styles: Vec<String> = match o.get(group).and_then(|g| g.get(lang)) {
+        Some(Value::String(s)) => vec![s.clone()],
+        Some(Value::Array(list)) => list
+            .iter()
+            .filter_map(Value::as_str)
+            .map(str::to_owned)
+            .collect(),
+        _ => Vec::new(),
+    };
+    if styles.is_empty() {
+        vec![default.to_owned()]
+    } else {
+        styles
+    }
+}
+
+/// JSX reads a lowercase tag as an HTML element, so a component must be PascalCase.
+fn is_jsx_file(f: &SourceFile) -> bool {
+    f.extension().is_some_and(|e| e == "tsx" || e == "jsx")
 }
 
 impl CodeRule for IdentifierCase {
@@ -171,6 +187,7 @@ impl CodeRule for IdentifierCase {
             "functions": functions,
             "variables": variables,
             "allow-constants": true,
+            "jsx-components": true,
             "ignore": [],
         }) else {
             unreachable!()
@@ -185,8 +202,17 @@ impl CodeRule for IdentifierCase {
             return Vec::new();
         };
         let lname = lang.name();
-        let fn_style = style_for(o, "functions", lname, default_function_style(lname));
-        let var_style = style_for(o, "variables", lname, default_variable_style(lname));
+        let mut fn_styles = styles_for(o, "functions", lname, default_function_style(lname));
+        let mut var_styles = styles_for(o, "variables", lname, default_variable_style(lname));
+        let configured = (fn_styles.join(" or "), var_styles.join(" or "));
+        let components = o
+            .get("jsx-components")
+            .and_then(Value::as_bool)
+            .unwrap_or(true);
+        if components && is_jsx_file(f) {
+            fn_styles.push("pascal".to_owned());
+            var_styles.push("pascal".to_owned());
+        }
         let constants = o
             .get("allow-constants")
             .and_then(Value::as_bool)
@@ -207,11 +233,11 @@ impl CodeRule for IdentifierCase {
             if ignore.iter().any(|i| i == name) {
                 continue;
             }
-            let (style, what) = match kind {
-                Kind::Function => (&fn_style, "function"),
-                Kind::Variable => (&var_style, "variable"),
+            let (styles, style, what) = match kind {
+                Kind::Function => (&fn_styles, &configured.0, "function"),
+                Kind::Variable => (&var_styles, &configured.1, "variable"),
             };
-            if matches_style(name, style)
+            if styles.iter().any(|s| matches_style(name, s))
                 || (kind == Kind::Variable && constants && is_constant(name))
             {
                 continue;

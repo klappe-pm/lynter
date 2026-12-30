@@ -4,6 +4,22 @@ All notable changes to this project are documented in this file. The format foll
 
 ## Unreleased
 
+## 0.2.0 (2026-12-30)
+
+### Added
+
+- `identifier-case` takes a list of styles for a language, and a `jsx-components` option, on by default, that accepts PascalCase names in `.tsx` and `.jsx` files.
+
+### Fixed
+
+- The Obsidian plugin and the browser playground honor the `ignore` block of `lynter.yaml`, as the command line does.
+- `identifier-case` no longer reports every private JavaScript method because of its `#`.
+- `syntax-error`, and every other code rule, reads `export type * from` and a call to a function named `using` after `await`. The released grammars take both for errors.
+
+### Changed
+
+- The release workflow checks versions with the release kit's `version_check.py` (MIT), copied unchanged into `vendor/release-kit` with a SHA-256 record and a CI test. The places are in `release-kit.json`. The CLI crate's version is now read from its `[package]` table, and a failure names each place with both values.
+
 ## 0.1.0 (2026-11-22)
 
 ### Added

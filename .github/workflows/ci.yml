@@ -56,6 +56,8 @@ jobs:
       - run: npm run check:export -w @lynter/site
       - run: npm test -w @lynter/site
       - run: node --test packaging/npm/install.test.js
+      # The copied release kit is unchanged, and its version check agrees with every version place.
+      - run: node --test vendor/release-kit.test.mjs
 
   manifest:
     name: manifest

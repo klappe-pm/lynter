@@ -12,16 +12,16 @@ Download the archive for your platform, unpack it, and put `{{CLI}}` on your `PA
 
 | Platform | Archive |
 |---|---|
-| macOS, Apple silicon | `lynter-0.1.0-aarch64-apple-darwin.tar.gz` |
-| macOS, Intel | `lynter-0.1.0-x86_64-apple-darwin.tar.gz` |
-| Linux, x86_64 | `lynter-0.1.0-x86_64-unknown-linux-gnu.tar.gz` |
-| Linux, arm64 | `lynter-0.1.0-aarch64-unknown-linux-gnu.tar.gz` |
-| Windows, x86_64 | `lynter-0.1.0-x86_64-pc-windows-msvc.zip` |
+| macOS, Apple silicon | `lynter-0.2.0-aarch64-apple-darwin.tar.gz` |
+| macOS, Intel | `lynter-0.2.0-x86_64-apple-darwin.tar.gz` |
+| Linux, x86_64 | `lynter-0.2.0-x86_64-unknown-linux-gnu.tar.gz` |
+| Linux, arm64 | `lynter-0.2.0-aarch64-unknown-linux-gnu.tar.gz` |
+| Windows, x86_64 | `lynter-0.2.0-x86_64-pc-windows-msvc.zip` |
 
 ```bash
-curl -LO https://github.com/klappe-pm/lynter/releases/download/0.1.0/lynter-0.1.0-aarch64-apple-darwin.tar.gz
-tar -xzf lynter-0.1.0-aarch64-apple-darwin.tar.gz
-sudo mv lynter-0.1.0-aarch64-apple-darwin/lynter /usr/local/bin/
+curl -LO https://github.com/klappe-pm/lynter/releases/download/0.2.0/lynter-0.2.0-aarch64-apple-darwin.tar.gz
+tar -xzf lynter-0.2.0-aarch64-apple-darwin.tar.gz
+sudo mv lynter-0.2.0-aarch64-apple-darwin/lynter /usr/local/bin/
 {{CLI}} --version
 ```
 
@@ -97,7 +97,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 0}
-      - uses: klappe-pm/lynter/.github/actions/lynter@0.1.0
+      - uses: klappe-pm/lynter/.github/actions/lynter@0.2.0
 ```
 
 See [CI integrations](/integrations/ci/) for GitLab CI, lefthook, husky, and the `--json` output.

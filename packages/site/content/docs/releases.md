@@ -7,7 +7,7 @@ A release is cut by pushing a version tag. The workflow builds the command line 
 
 ## Versioning
 
-The current version is 0.1.0. The same number appears in several places, and the release workflow refuses to run unless they agree.
+The current version is 0.2.0. The same number appears in several places, and the release workflow refuses to run unless they agree.
 
 | File | Field |
 | --- | --- |
@@ -19,7 +19,9 @@ The current version is 0.1.0. The same number appears in several places, and the
 
 The tag is the bare version, such as `0.1.0`, with no `v` prefix. That is because the Obsidian community directory reads the release whose tag equals the version in `manifest.json`. The workflow triggers on tags shaped like `NUMBER.NUMBER.NUMBER`.
 
-Sources: `.github/workflows/release.yml`, `.github/workflows/ci.yml`, `manifest.json`, `versions.json`, `Cargo.toml`
+The places are listed in `release-kit.json`. To check that they agree before tagging, run `python3 -I vendor/release-kit/version_check.py`, or add `--tag=0.1.0` to check a tag as well. It needs Python 3.11 or later.
+
+Sources: `.github/workflows/release.yml`, `.github/workflows/ci.yml`, `release-kit.json`, `manifest.json`, `versions.json`, `Cargo.toml`
 
 ## The release workflow
 
@@ -30,7 +32,7 @@ version -> binaries (five targets) -> release
 version -> plugin -> release
 ```
 
-1. **version** checks that the tag equals the version in both manifests, in the npm package and in the CLI crate.
+1. **version** checks that the tag equals the version in both manifests, in the npm package and in the `[package]` table of the CLI crate, and names every place that differs.
 2. **binaries** builds `cargo build --release --locked -p lynter-cli` on a native runner for each target, with `fail-fast` on. A failure in one target stops the release.
 3. **plugin** installs plugin dependencies, builds `main.js`, runs the plugin tests and uploads the result.
 4. **release** downloads every artifact, writes `SHA256SUMS`, and creates the GitHub release with generated notes.

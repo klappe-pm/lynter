@@ -252,13 +252,14 @@ Six rules read the tree-sitter parse of a source file. They apply only to files 
 
 Reports function and variable names that do not follow the case style set for the language. Reports only, since renaming a declaration without its references would break the code. Off by default.
 
-Styles are `snake` (no uppercase letters), `camel` (no inner underscores, first letter lowercase), `pascal` (no inner underscores, first letter uppercase) and `mixed` (no underscores, any case). Leading and trailing underscores are ignored. For variables, names in all capitals pass when `allow-constants` is true. SQL checks the names in `CREATE TABLE` and `CREATE FUNCTION`.
+Styles are `snake` (no uppercase letters), `camel` (no inner underscores, first letter lowercase), `pascal` (no inner underscores, first letter uppercase) and `mixed` (no underscores, any case). Leading and trailing underscores are ignored, and so is the `#` of a private JavaScript member. A language may take a list of styles, such as `typescript: [camel, pascal]`, where any match is enough. In `.tsx` and `.jsx` files a PascalCase name also passes, since a React component must have one; set `jsx-components` to false to turn that off. For variables, names in all capitals pass when `allow-constants` is true. SQL checks the names in `CREATE TABLE` and `CREATE FUNCTION`.
 
 | Option | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `functions` | mapping | per language, see below | Language name to style for functions and methods. |
-| `variables` | mapping | per language, see below | Language name to style for variables. |
+| `functions` | mapping | per language, see below | Language name to a style, or a list of styles, for functions and methods. |
+| `variables` | mapping | per language, see below | Language name to a style, or a list of styles, for variables. |
 | `allow-constants` | boolean | `true` | Accept all-capital variable names. |
+| `jsx-components` | boolean | `true` | Accept PascalCase names in `.tsx` and `.jsx` files. |
 | `ignore` | list of strings | `[]` | Names never reported. |
 
 The defaults are `snake` for Rust, Python and SQL functions and variables; `mixed` for Go; `pascal` functions and `camel` variables for C#; and `camel` for TypeScript, JavaScript and Java.
@@ -274,6 +275,8 @@ function "BadName" should be snake case
 ### `syntax-error`
 
 Reports every error and missing node in the parse, with line and column. Reports only. Off by default. No options.
+
+Two pieces of valid code that the TypeScript and JavaScript grammars cannot read are accepted: `export type * from "x"`, and a call to a function named `using` after `await`. One is still reported: an object type that holds overloaded call signatures with no semicolon between them. Put a semicolon after each signature.
 
 ```text
 syntax error at line N, column N

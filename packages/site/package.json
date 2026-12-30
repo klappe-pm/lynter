@@ -1,6 +1,6 @@
 {
   "name": "@lynter/site",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "lynter.dev: the Lynter website, with a playground that runs the real rule core in the browser.",
   "license": "MIT",

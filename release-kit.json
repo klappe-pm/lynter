@@ -1,0 +1,9 @@
+{
+  "source": {"type": "json", "path": "plugin/manifest.json", "key": ["version"]},
+  "places": [
+    {"type": "json", "path": "manifest.json", "key": ["version"]},
+    {"type": "json", "path": "packaging/npm/package.json", "key": ["version"]},
+    {"type": "toml", "path": "crates/lynter-cli/Cargo.toml", "key": ["package", "version"]}
+  ],
+  "tagPrefix": ""
+}
